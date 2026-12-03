@@ -1,8 +1,8 @@
-# Mehan Verse latest-video automation (RSS only, no API key).
-# Every 6 hours it reads the channel's public YouTube RSS feed and, when a
-# new video is the latest one, updates latest-video.json on main. The
-# homepage reads that file and shows the newest video automatically.
-name: Update latest video
+# Mehan Verse latest-videos automation (RSS only, no API key).
+# Every 6 hours it reads the channel's public YouTube RSS feed and, when the
+# two newest videos change, updates latest-videos.json on main. The homepage
+# reads that file and shows the newest videos automatically.
+name: Update latest videos
 
 on:
   schedule:
@@ -19,7 +19,7 @@ jobs:
       - name: Check out
         uses: actions/checkout@v4
 
-      - name: Fetch latest Mehan Verse video from RSS
+      - name: Fetch latest Mehan Verse videos from RSS
         run: |
           python3 - <<'PY'
           import json, urllib.request, xml.etree.ElementTree as ET
@@ -35,45 +35,47 @@ jobs:
           req = urllib.request.Request(FEED, headers={"User-Agent": "Mozilla/5.0"})
           data = urllib.request.urlopen(req, timeout=30).read()
           root = ET.fromstring(data)
-          entry = root.find("atom:entry", NS)
-          video_id = entry.find("yt:videoId", NS).text.strip()
-          title = entry.find("atom:title", NS).text.strip()
-          published = entry.find("atom:published", NS).text.strip()
-          thumb = entry.find("media:group/media:thumbnail", NS)
-          thumbnail = thumb.get("url") if thumb is not None else (
-              "https://i.ytimg.com/vi/" + video_id + "/hqdefault.jpg"
-          )
-          dt = datetime.strptime(published, "%Y-%m-%dT%H:%M:%S%z")
-          date_label = dt.strftime("%d %b %Y").lstrip("0")
-          new = {
-              "videoId": video_id,
-              "title": title,
-              "url": "https://www.youtube.com/watch?v=" + video_id,
-              "thumbnail": thumbnail,
-              "published": published,
-              "dateLabel": date_label,
-              "channel": "Mehan Verse",
-          }
-          path = Path("latest-video.json")
-          old = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
-          if old.get("videoId") == video_id:
-              print("No change:", video_id)
+          videos = []
+          for entry in root.findall("atom:entry", NS)[:2]:
+              video_id = entry.find("yt:videoId", NS).text.strip()
+              title = entry.find("atom:title", NS).text.strip()
+              published = entry.find("atom:published", NS).text.strip()
+              thumb = entry.find("media:group/media:thumbnail", NS)
+              thumbnail = thumb.get("url") if thumb is not None else (
+                  "https://i.ytimg.com/vi/" + video_id + "/hqdefault.jpg"
+              )
+              dt = datetime.strptime(published, "%Y-%m-%dT%H:%M:%S%z")
+              videos.append({
+                  "videoId": video_id,
+                  "title": title,
+                  "url": "https://www.youtube.com/watch?v=" + video_id,
+                  "thumbnail": thumbnail,
+                  "published": published,
+                  "dateLabel": dt.strftime("%d %b %Y").lstrip("0"),
+                  "channel": "Mehan Verse",
+              })
+          path = Path("latest-videos.json")
+          old = json.loads(path.read_text(encoding="utf-8")) if path.exists() else []
+          old_ids = [v.get("videoId") for v in old] if isinstance(old, list) else []
+          new_ids = [v["videoId"] for v in videos]
+          if old_ids == new_ids:
+              print("No change:", ", ".join(old_ids))
           else:
               path.write_text(
-                  json.dumps(new, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
+                  json.dumps(videos, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
                   encoding="utf-8",
               )
-              print("Updated to:", video_id, "-", title)
+              print("Updated to:", ", ".join(new_ids))
           PY
 
       - name: Commit and push if changed
         run: |
-          if git diff --quiet -- latest-video.json; then
-            echo "latest-video.json unchanged"
+          if git diff --quiet -- latest-videos.json; then
+            echo "latest-videos.json unchanged"
           else
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add latest-video.json
-            git commit -m "Update latest Mehan Verse video"
+            git add latest-videos.json
+            git commit -m "Update latest Mehan Verse videos"
             git push
           fi
