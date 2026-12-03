@@ -1598,7 +1598,21 @@ body.wp-open .wp-stage { display: grid; }
     </div>
   </section>
 
-  <section class="sec" id="videos">
+  
+  <section class="sec" id="latest-video">
+    <div class="wrap sec-in">
+      <h2 class="sec-title">সর্বশেষ ভিডিও</h2>
+      <p class="sec-sub">Mehan Verse চ্যানেলের সবচেয়ে নতুন ভিডিও — নতুন আপলোড হলেই এখানে নিজে থেকে বদলে যাবে।</p>
+      <article class="vd-card" style="margin-top:1.5rem">
+        <a class="vd-thumb" id="lvLink" href="https://www.youtube.com/watch?v=KQs0HqSwKHM" target="_blank" rel="noopener" style="display:block">
+          <img id="lvThumb" src="https://i4.ytimg.com/vi/KQs0HqSwKHM/hqdefault.jpg" alt="সব রহস্যের পর্দা ফাঁস, পুলিশের হাতে তিনজন! | সত্যের জয় (পর্ব ০৭ — অন্তিম পর্ব) | Mehan Verse — video thumbnail"><span class="vd-play" aria-hidden="true">▶</span><span class="vd-badge">YouTube</span>
+        </a>
+        <div class="vd-card-body"><h3 id="lvTitle">সব রহস্যের পর্দা ফাঁস, পুলিশের হাতে তিনজন! | সত্যের জয় (পর্ব ০৭ — অন্তিম পর্ব) | Mehan Verse</h3><p class="vd-meta" id="lvMeta">Mehan Verse · 3 Dec 2026</p></div>
+      </article>
+    </div>
+  </section>
+
+<section class="sec" id="videos">
     <div class="wrap sec-in">
       <h2 class="sec-title">Videos</h2>
       <p class="sec-sub">A few favourites from my channel and page — stories, motivation and vlogs from Mehan Verse.</p>
@@ -2373,4 +2387,36 @@ body.wp-open .wp-stage { display: grid; }
   }
 })();
 </script>
+
+<script>
+/* Latest Mehan Verse video: reads latest-video.json (refreshed every 6h by
+   .github/workflows/update-latest-video.yml). The HTML above is the fallback
+   so the section is never empty if the fetch fails. */
+(function () {
+  function fmtDate(iso) {
+    try {
+      var d = new Date(iso);
+      return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+    } catch (e) { return ''; }
+  }
+  fetch('latest-video.json', { cache: 'no-store' })
+    .then(function (r) { if (!r.ok) throw new Error('no json'); return r.json(); })
+    .then(function (v) {
+      if (!v || !v.videoId) return;
+      var link = document.getElementById('lvLink');
+      var thumb = document.getElementById('lvThumb');
+      var title = document.getElementById('lvTitle');
+      var meta = document.getElementById('lvMeta');
+      if (link) link.href = v.url || ('https://www.youtube.com/watch?v=' + v.videoId);
+      if (thumb) {
+        thumb.src = v.thumbnail || ('https://i.ytimg.com/vi/' + v.videoId + '/hqdefault.jpg');
+        thumb.alt = (v.title || '') + ' — video thumbnail';
+      }
+      if (title && v.title) title.textContent = v.title;
+      if (meta) meta.textContent = 'Mehan Verse · ' + (v.dateLabel || fmtDate(v.published) || '');
+    })
+    .catch(function () { /* fallback content stays visible */ });
+})();
+</script>
+
 </body></html>
