@@ -1604,10 +1604,10 @@ body.wp-open .wp-stage { display: grid; }
       <h2 class="sec-title">সর্বশেষ ভিডিও</h2>
       <p class="sec-sub">Mehan Verse চ্যানেলের সবচেয়ে নতুন ভিডিও — নতুন আপলোড হলেই এখানে নিজে থেকে বদলে যাবে।</p>
       <article class="vd-card" style="margin-top:1.5rem">
-        <a class="vd-thumb" id="lvLink" href="https://www.youtube.com/watch?v=KQs0HqSwKHM" target="_blank" rel="noopener" style="display:block">
-          <img id="lvThumb" src="https://i4.ytimg.com/vi/KQs0HqSwKHM/hqdefault.jpg" alt="সব রহস্যের পর্দা ফাঁস, পুলিশের হাতে তিনজন! | সত্যের জয় (পর্ব ০৭ — অন্তিম পর্ব) | Mehan Verse — video thumbnail"><span class="vd-play" aria-hidden="true">▶</span><span class="vd-badge">YouTube</span>
-        </a>
-        <div class="vd-card-body"><h3 id="lvTitle">সব রহস্যের পর্দা ফাঁস, পুলিশের হাতে তিনজন! | সত্যের জয় (পর্ব ০৭ — অন্তিম পর্ব) | Mehan Verse</h3><p class="vd-meta" id="lvMeta">Mehan Verse · 3 Dec 2026</p></div>
+        <div class="lv-player" style="position:relative;width:100%;aspect-ratio:16/9;background:#000;overflow:hidden">
+          <iframe id="lvPlayer" src="https://www.youtube.com/embed/KQs0HqSwKHM" title="সব রহস্যের পর্দা ফাঁস, পুলিশের হাতে তিনজন! | সত্যের জয় (পর্ব ০৭ — অন্তিম পর্ব) | Mehan Verse" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen style="position:absolute;inset:0;width:100%;height:100%;border:0"></iframe>
+        </div>
+        <div class="vd-card-body"><h3 id="lvTitle">সব রহস্যের পর্দা ফাঁস, পুলিশের হাতে তিনজন! | সত্যের জয় (পর্ব ০৭ — অন্তিম পর্ব) | Mehan Verse</h3><p class="vd-meta" id="lvMeta">Mehan Verse · 3 Dec 2026</p><a class="vd-watch" id="lvLink" href="https://www.youtube.com/watch?v=KQs0HqSwKHM" target="_blank" rel="noopener">YouTube-এ দেখুন ↗</a></div>
       </article>
     </div>
   </section>
@@ -2403,15 +2403,14 @@ body.wp-open .wp-stage { display: grid; }
     .then(function (r) { if (!r.ok) throw new Error('no json'); return r.json(); })
     .then(function (v) {
       if (!v || !v.videoId) return;
+      var player = document.getElementById('lvPlayer');
       var link = document.getElementById('lvLink');
-      var thumb = document.getElementById('lvThumb');
       var title = document.getElementById('lvTitle');
       var meta = document.getElementById('lvMeta');
+      var embed = 'https://www.youtube.com/embed/' + v.videoId;
+      if (player && player.getAttribute('src') !== embed) player.src = embed;
+      if (player && v.title) player.setAttribute('title', v.title);
       if (link) link.href = v.url || ('https://www.youtube.com/watch?v=' + v.videoId);
-      if (thumb) {
-        thumb.src = v.thumbnail || ('https://i.ytimg.com/vi/' + v.videoId + '/hqdefault.jpg');
-        thumb.alt = (v.title || '') + ' — video thumbnail';
-      }
       if (title && v.title) title.textContent = v.title;
       if (meta) meta.textContent = 'Mehan Verse · ' + (v.dateLabel || fmtDate(v.published) || '');
     })
